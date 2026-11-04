@@ -39,6 +39,12 @@
           "title": "AI编程平台",
           "lists": [
             {
+              "title": "DeepSeek 开发平台",
+              "href": "https://platform.deepseek.com/",
+              "logoIcon": "icon_deepseek",
+              "brief": "DeepSeek API 开发平台"
+            },
+            {
               "title": "Qoder CN",
               "href": "https://qoder.com.cn/",
               "logoIcon": "icon_qoder",
@@ -291,7 +297,8 @@
               "logoIcon": "icon_mapbox",
               "brief": "API Reference",
               "isMark": true
-            },            {
+            },
+            {
               "title": "geojson.io",
               "href": "https://geojson.io/#map=2/20.0/0.0",
               "logoIcon": "",
