@@ -459,6 +459,12 @@
           "title": "工具集",
           "lists": [
             {
+              "title": "PDF24 Tools",
+              "href": "https://tools.pdf24.org/zh/",
+              "logoIcon": "",
+              "brief": "PDF工具"
+            },
+            {
               "title": "纸由我 PaperMe",
               "href": "https://paperme.toolooz.com/",
               "logoIcon": "",
