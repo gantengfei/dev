@@ -318,3 +318,71 @@ tail -f /log/app.log | grep ERROR              # 只看 ERROR 行
 tail -f /log/app.log | grep --color=auto ERROR # 高亮显示
 tail -f /log/app.log | grep -E "ERROR|WARN"    # 多条件过滤
 ```
+
+# ➤ 时间同步命令
+
+在 Linux 中实现将 10.xxx.xxx.99 作为时间源，让 10.xxx.xxx.209 每天凌晨同步时间，可以通过 `crontab` 定时任务 + 时间同步命令 来实现。
+
+**在目标服务器 10.xxx.xxx.209 上操作：**
+
+配置 `crontab` 定时任务，添加以下行（每天凌晨 2:00 执行）：
+
+``` bash
+0 2 * * * /usr/sbin/ntpdate 10.xxx.xxx.99 >> /var/log/ntpdate.log 2>&1
+```
+
+> 说明：0 2 * * * 表示每天凌晨 2 点执行。如果你希望在凌晨其他时间执行（如 2 点、3 点），可将第二个 2 改为对应小时数，例如 0 0 * * * 表示凌晨 0 点。
+
+```
+# 先查询，不直接改时间：
+ntpdate -q 10.xxx.xxx.99
+
+# 成功后再同步：
+ntpdate -u 10.xxx.xxx.99
+
+# 最后再写定时任务：
+crontab -e
+```
+
+**在时间源服务器 10.xxx.xxx.99 操作：**
+
+检查 chrony 是否允许对外授时
+
+查看配置：
+
+``` bash
+cat /etc/chrony.conf
+```
+
+必须同时有类似这两行：
+
+```
+allow 10.124.102.0/24
+local stratum 10
+```
+
+**※ 99 上实际配置：**
+
+```
+# Use public servers from the pool.ntp.org project.
+# Please consider joining the pool (http://www.pool.ntp.org/join.html).
+server 0.centos.pool.ntp.org iburst
+server 1.centos.pool.ntp.org iburst
+server 2.centos.pool.ntp.org iburst
+server 3.centos.pool.ntp.org iburst
+
+# Allow NTP client access from local network.
+#allow 192.168.0.0/16
+allow 10.124.0.0/16
+
+# Serve time even if not synchronized to a time source.
+local stratum 10
+```
+
+> 如果 99 没有上级时间源，`local stratum 10` 尤其重要。没有它，客户端就会报 `no server suitable for synchronization found`
+
+修改后执行：
+
+``` bash
+systemctl restart chronyd
+```
